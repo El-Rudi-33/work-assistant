@@ -121,7 +121,7 @@
    "title": "Broker Brain",
    "status": "exploring",
    "prefix": "SHB",
-   "lastActivity": "2026-11-30",
+   "lastActivity": "2026-12-01",
    "milestones": {
     "done": 1,
     "total": 4
@@ -134,14 +134,6 @@
      "size": "main",
      "due": null,
      "contact": "oscar"
-    },
-    {
-     "id": "SHB-004",
-     "text": "Choisir la voie de branchement à WhatsApp (officielle, appareil lié, hybride) après vérification des options et du risque de bannissement",
-     "state": "open",
-     "size": "main",
-     "due": null,
-     "contact": null
     },
     {
      "id": "SHB-005",
@@ -172,6 +164,54 @@
      "text": "Transcrire l'enregistrement de l'appel du 2026-11-30 (en attente de l'accord sur le partage Drive)",
      "state": "open",
      "size": "small",
+     "due": null,
+     "contact": null
+    },
+    {
+     "id": "SHB-009",
+     "text": "Essayer la coexistence sur un numéro de test via Telnyx : compte, numéro, serveur, comptage envoyés / reçus sur plusieurs jours",
+     "state": "open",
+     "size": "main",
+     "due": null,
+     "contact": null
+    },
+    {
+     "id": "SHB-010",
+     "text": "Écrire le programme de réception (signature, réponse immédiate, journal brut, doubles livraisons)",
+     "state": "open",
+     "size": "main",
+     "due": null,
+     "contact": null
+    },
+    {
+     "id": "SHB-011",
+     "text": "Choisir et essayer le canal de retour des messages réécrits (second numéro ou Telegram)",
+     "state": "open",
+     "size": "main",
+     "due": null,
+     "contact": null
+    },
+    {
+     "id": "SHB-012",
+     "text": "Obtenir les accords : ce que la coexistence désactive chez lui, son employeur, conservation des données",
+     "state": "open",
+     "size": "main",
+     "due": null,
+     "contact": "oscar"
+    },
+    {
+     "id": "SHB-013",
+     "text": "Lancer le pilote de 2 semaines sur son numéro, en observation",
+     "state": "open",
+     "size": "main",
+     "due": null,
+     "contact": null
+    },
+    {
+     "id": "SHB-014",
+     "text": "Créer le repo privé du build par le pipeline new-build",
+     "state": "open",
+     "size": "main",
      "due": null,
      "contact": null
     }

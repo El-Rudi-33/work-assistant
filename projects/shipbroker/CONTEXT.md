@@ -4,7 +4,7 @@ description: Un cerveau et un tableau de bord pour un ship broker — les e-mail
 status: exploring
 prefix: SHB
 repo: —
-updated: 2026-11-30
+updated: 2026-12-01
 ---
 # Broker Brain
 
@@ -27,7 +27,7 @@ Un ship broker voit chaque matin les navires bientôt libres, les cargos en rech
 - [ ] Étape 2 : tableau de bord et matchs ; plus tard, prédiction des routes
 
 ## Prochaines actions
-Les 3 premières tâches ouvertes de `tasks.md`, par ID : SHB-003, SHB-004, SHB-005.
+Les 3 premières tâches ouvertes de `tasks.md`, par ID : SHB-003, SHB-005, SHB-009.
 
 ## Blocages
 - aucun
@@ -38,6 +38,7 @@ Les 3 premières tâches ouvertes de `tasks.md`, par ID : SHB-003, SHB-004, SHB-
 - Cible proche du projet Como Marketing (négoce et shipping) : un pilote réussi peut servir de preuve.
 
 ## Pièces
+- [plan.md](plan.md) : le plan de mise en place, phase par phase
 - [fiche-appel.md](fiche-appel.md) : questions du premier appel, et comment définir « ça marche »
 - [rapport-ais.md](rapport-ais.md) : l'AIS, les logiciels du secteur, un MVP réaliste
 - [demo/index.html](demo/index.html) : l'animation en deux scènes (page publiée : https://claude.ai/artifact/Sz91mt9QTUaaqMXT3Aroyn) ; `demo/record.js` la réenregistre en vidéo
