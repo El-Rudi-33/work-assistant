@@ -1,0 +1,4 @@
+anthropic
+cryptography
+pydantic>=2
+pytest

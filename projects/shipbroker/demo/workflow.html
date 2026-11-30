@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Du message WhatsApp au message réécrit : qui fait quoi</title>
+<!-- Une scène animée : le trajet d'un message WhatsApp, du négociant jusqu'au message réécrit que reçoit Oscar.
+     Système prévu, d'après la documentation de Meta et de Telnyx ; pas encore testé.
+     Même famille visuelle et même petit moteur de timeline que index.html (scène fixe 1120x700 mise à l'échelle).
+     Tous les messages, noms et quantités sont fictifs. HTML, CSS et un script local ; seules les polices viennent de l'extérieur. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&family=Source+Serif+4:wght@600&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* layout : une scène fixe de 1120x700 mise à l'échelle sur la largeur de la page ; trois étapes */
+  color-scheme:light;
+  --paper:#FAFAF7;--ink:#1A1C22;--ink-2:#6F6C66;--accent:#1F3A5F;--accent-bg:#E6ECF4;--line:#DDDBD4;--soft:#F1F0EB;
+  --ok:#1E7F4F;--ok-bg:#E3F3EA;--warn:#B4600A;--warn-bg:#FBEEDB;--bad:#B42318;--bad-bg:#FBE6E3;--hl:#FFF4C2;--hl-b:#E6D27A;
+  --sans:"Source Sans 3",system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --serif:"Source Serif 4",Georgia,serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.45;font-variant-numeric:tabular-nums}
+main{max-width:1160px;margin:0 auto;padding:36px 20px 56px}
+h1{font-family:var(--serif);font-size:30px;font-weight:600;line-height:1.2;margin:0 0 6px;text-wrap:balance}
+h2{font-family:var(--serif);font-size:22px;font-weight:600;line-height:1.25;margin:40px 0 4px}
+.lead{color:var(--ink-2);font-size:18px;margin:0 0 22px;max-width:70ch}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 12px}
+.bar button{font:inherit;font-size:14px;display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:5px 14px;border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--ink-2);cursor:pointer}
+.bar button:hover{border-color:var(--ink-2);color:var(--ink)}
+.bar button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.bar .sp{margin-left:auto}
+.note{font-size:13px;color:var(--ink-2);margin:14px 0 0;max-width:90ch}
+
+/* ───── scène */
+.wrap{position:relative;width:100%;border:1px solid var(--line);border-radius:12px;background:#fff;overflow:hidden}
+.stage{position:absolute;left:0;top:0;width:1120px;height:700px;transform-origin:0 0;padding:16px 20px;overflow:hidden}
+.stage::before{content:"";position:absolute;inset:0;background-image:radial-gradient(var(--line) 1px,transparent 1px);background-size:22px 22px;opacity:.4;pointer-events:none}
+.stage.is-fast *{transition:none!important;animation:none!important}
+.board{position:relative;z-index:1;height:100%;transition:opacity .5s}
+.r{opacity:0;visibility:hidden;transition:opacity .45s,visibility .45s,transform .45s,background .3s,border-color .3s,box-shadow .3s}
+.r.is-in{opacity:1;visibility:visible}
+.steps{display:flex;gap:10px;margin:0}
+.steps div{flex:1;display:flex;align-items:center;gap:8px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;font-size:14px;color:var(--ink-2);transition:all .3s}
+.steps div i{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--soft);font-style:normal;font-size:12px;font-weight:700;flex:none;transition:all .3s}
+.steps div.is-on{border-color:var(--accent);color:var(--ink);font-weight:600;background:var(--accent-bg)}
+.steps div.is-on i{background:var(--accent);color:#fff}
+.steps div.is-done i{background:var(--ok);color:#fff}
+.chip{position:absolute;z-index:20;padding:1px 8px;border-radius:5px;background:var(--hl);border:1px solid var(--hl-b);font-size:13px;white-space:nowrap;transition:transform .65s cubic-bezier(.4,0,.2,1),opacity .2s;pointer-events:none;box-shadow:0 3px 10px rgba(26,28,34,.14);transform:translate(-50%,-50%)}
+.chip.ok{background:var(--ok-bg);border-color:#A9D6BC;color:#14532d;font-weight:600}
+.cursor{position:absolute;z-index:30;left:0;top:0;width:18px;height:22px;transition:transform .8s cubic-bezier(.4,0,.2,1),opacity .3s;opacity:0;pointer-events:none}
+.cursor.is-in{opacity:1}
+.cursor.is-click::after{content:"";position:absolute;left:-9px;top:-9px;width:26px;height:26px;border-radius:50%;border:2px solid var(--accent);animation:ping .45s ease-out forwards}
+@keyframes ping{from{transform:scale(.3);opacity:1}to{transform:scale(1.3);opacity:0}}
+.tag{display:inline-block;padding:0 7px;border-radius:999px;font-size:11px;font-weight:600;line-height:18px;vertical-align:middle;white-space:nowrap}
+.tag.warn{background:var(--warn-bg);color:var(--warn)}
+.tag.ok{background:var(--ok-bg);color:var(--ok)}
+.tag.acc{background:var(--accent-bg);color:var(--accent)}
+
+/* ───── la carte des acteurs : positions fixes dans un repère 1080x574 */
+.map{position:absolute;left:0;top:44px;width:1080px;height:574px}
+.map>svg.wires{position:absolute;left:0;top:0;width:1080px;height:574px;pointer-events:none}
+.wires path{fill:none;stroke:#A9A69D;stroke-width:1.5}
+.vps{position:absolute;left:316px;top:140px;width:764px;height:270px;border:1.5px dashed var(--accent);border-radius:14px;background:rgba(230,236,244,.4)}
+.vps>span{position:absolute;left:12px;top:4px;display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:var(--accent)}
+.act{position:absolute;border:1px solid var(--line);border-radius:10px;background:#fff;padding:8px 10px;font-size:12px;line-height:1.4;transition:border-color .3s,box-shadow .3s}
+.act.is-cur{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-bg)}
+.act.out{border-style:solid;border-color:#C9C6BD}
+.act h4{margin:0 0 3px;display:flex;align-items:center;gap:6px;font-size:13.5px;font-weight:600;line-height:1.25;min-height:20px}
+.act h4 svg{flex:none;color:var(--accent)}
+.act h4 small{font-size:12px;font-weight:400;color:var(--ink-2)}
+.act h4 i{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--soft);font-style:normal;font-size:11px;font-weight:700;flex:none;color:var(--ink-2);transition:all .3s}
+.act.is-cur h4 i{background:var(--accent);color:#fff}
+.act.is-done h4 i{background:var(--ok);color:#fff}
+.act p{margin:0;color:var(--ink-2)}
+.bubble{display:block;margin-top:4px;padding:6px 9px;border-radius:4px 12px 12px 12px;background:#E9F5EC;border:1px solid #CFE6D5;color:var(--ink);font-size:12px;line-height:1.38}
+.bubble.is-min,.bubble.one{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bubble b{font-weight:600}
+.lbl{display:flex;align-items:center;gap:6px;margin:7px 0 2px;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2)}
+.lbl .tag{letter-spacing:0;text-transform:none}
+.li{display:block;color:var(--ink);line-height:1.45}
+.li.ok{color:#14532d}
+.li.ok::before{content:"✓ ";font-weight:700;color:var(--ok)}
+.rowl{display:block;font-family:var(--mono);font-size:11px;line-height:1.55;color:var(--ink)}
+.fm{font-family:var(--mono);font-size:11.5px;line-height:1.6;border:1px solid var(--line);border-radius:8px;background:var(--paper);padding:5px 9px;color:var(--ink)}
+.fm div{display:grid;grid-template-columns:96px minmax(0,1fr);gap:6px}
+.fm div>span:first-child{color:var(--accent);font-weight:600}
+.rw{border:1px solid var(--hl-b);border-radius:8px;background:var(--hl);padding:5px 9px;color:var(--ink);font-size:12px;line-height:1.4}
+.verdict{display:block;margin-top:5px;padding:3px 8px;border-radius:7px;font-size:12px;line-height:1.35}
+.verdict.y{background:var(--ok-bg);color:#14532d;font-weight:600}
+.verdict.w{background:var(--warn-bg);color:#6b3a06}
+.dots{display:inline-flex;gap:3px;margin-left:auto}
+.dots u{width:5px;height:5px;border-radius:50%;background:var(--accent);animation:pulse 1s infinite;text-decoration:none}
+.dots u:nth-child(2){animation-delay:.2s}.dots u:nth-child(3){animation-delay:.4s}
+@keyframes pulse{50%{opacity:.2}}
+.hops{display:flex;align-items:center;gap:6px;margin:5px 0 6px}
+.hops span{padding:2px 9px;border:1px solid var(--line);border-radius:999px;background:var(--soft);color:var(--ink);font-size:12px;font-weight:600;white-space:nowrap;transition:all .3s}
+.hops span.on{border-color:var(--accent);background:var(--accent-bg);color:var(--accent)}
+.hops em{font-style:normal;color:var(--ink-2)}
+.btn{font-size:12px;font-weight:600;padding:3px 10px;border-radius:7px;border:1px solid var(--accent);background:var(--accent);color:#fff;white-space:nowrap;transition:all .2s;display:inline-flex;align-items:center;gap:5px}
+.btn.is-press{transform:scale(.95);box-shadow:0 0 0 3px var(--accent-bg)}
+.frow{display:flex;align-items:center;justify-content:space-between;margin-top:6px}
+.ack{position:absolute;left:968px;top:121px}
+.rule24{position:absolute;left:0;top:430px;width:230px;height:144px;border:1px dashed var(--warn);border-radius:10px;background:var(--warn-bg);padding:8px 11px;font-size:12px;line-height:1.4;color:#6b3a06}
+.rule24 b{display:flex;align-items:center;gap:6px;font-size:13px;margin-bottom:3px}
+.cap{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:center;pointer-events:none}
+.cap p{margin:0;padding:8px 18px;border-radius:999px;background:var(--ink);color:#fff;font-size:15px;transition:opacity .3s;max-width:1040px;text-align:center;white-space:nowrap}
+.cap p.is-out{opacity:0}
+
+/* ───── panneau statique « ce qu'il faut avoir » */
+.sub{color:var(--ink-2);margin:0 0 14px;max-width:70ch}
+.need{border:1px solid var(--line);border-radius:12px;background:#fff;overflow-x:auto}
+.need table{width:100%;border-collapse:collapse;font-size:15px;min-width:720px}
+.need th{text-align:left;padding:8px 14px;background:var(--soft);font-size:12px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--ink-2)}
+.need td{padding:10px 14px;border-top:1px solid #ECEAE3;vertical-align:top}
+.need td:first-child{font-weight:600;width:33%}
+.need td:nth-child(2){color:var(--ink-2);width:30%}
+.open{margin:14px 0 0;padding:10px 14px;border-left:3px solid var(--warn);background:var(--warn-bg);color:#6b3a06;border-radius:0 8px 8px 0;font-size:15px;max-width:90ch}
+@media (max-width:640px){h1{font-size:23px}h2{font-size:19px}.lead{font-size:16px}main{padding:22px 16px 40px}}
+</style>
+</head>
+<body>
+<main>
+  <h1>Du message WhatsApp au message réécrit : qui fait quoi</h1>
+  <p class="lead">Voici le système prévu, d'après la documentation de Meta et de Telnyx ; il n'a pas encore été testé.</p>
+  <div class="bar">
+    <span class="sp"></span>
+    <button id="skip" type="button">Voir le résultat</button>
+    <button id="replay" type="button">Rejouer</button>
+  </div>
+  <div class="wrap" id="wrap"><div class="stage" id="stage"></div></div>
+  <p class="note">Exemple fictif : les messages, les noms et les quantités sont inventés, et le « format d'exemple » n'est pas encore le vrai format d'Oscar. Le système est prévu, pas construit. À regarder sur un écran large ; sur un téléphone, le tourner à l'horizontale.</p>
+
+  <h2>Ce qu'il faut avoir</h2>
+  <p class="sub">Les comptes, numéros et machines à réunir avant de brancher quoi que ce soit, et ce que chacun coûte.</p>
+  <div class="need">
+    <table>
+      <thead><tr><th scope="col">Quoi</th><th scope="col">À qui ça sert</th><th scope="col">Coût</th></tr></thead>
+      <tbody>
+        <tr><td>App WhatsApp Business d'Oscar, à jour</td><td>son numéro reste chez son opérateur</td><td>déjà en place, gratuit</td></tr>
+        <tr><td>Compte Facebook et portfolio business Meta, avec un administrateur</td><td>autoriser le branchement</td><td>gratuit</td></tr>
+        <tr><td>Compte Telnyx avec moyen de paiement</td><td>relier le numéro à l'API et livrer les messages</td><td>pas d'abonnement, 0,004 $ par message ; pour les messages reçus : <span class="tag warn">à confirmer</span></td></tr>
+        <tr><td>Un second numéro (le robot)</td><td>envoyer les messages réécrits à Oscar</td><td>location mensuelle ; prix d'un numéro suisse inconnu <span class="tag warn">à confirmer</span> (un numéro américain : 1 $ par mois)</td></tr>
+        <tr><td>Messages WhatsApp côté Meta</td><td>—</td><td>reçus : gratuits ; réponses du robot dans la fenêtre de 24&nbsp;h : 1&nbsp;000 gratuites par mois et par numéro ; message modèle hors fenêtre : environ 0,02 $ l'envoi</td></tr>
+        <tr><td>Un serveur (VPS)</td><td>faire tourner la réception, la base et le script en permanence</td><td>quelques euros par mois <span class="tag acc">estimation</span></td></tr>
+        <tr><td>Compte console Anthropic et clé d'API Claude</td><td>classer, extraire, réécrire</td><td>environ 2 centimes par message avec Claude Opus 5.5 <span class="tag acc">estimation</span> ; bien moins avec un modèle plus léger</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="open">Non vérifié à ce jour : l'ouverture de la coexistence aux numéros suisses. Le seul test est de tenter l'inscription.</p>
+</main>
+
+<script>
+(function(){
+"use strict";
+var W=1120,H=700,stage=document.getElementById("stage"),wrap=document.getElementById("wrap"),scale=1;
+function fit(){scale=wrap.clientWidth/W;stage.style.transform="scale("+scale+")";wrap.style.height=Math.round(H*scale)+"px";}
+window.addEventListener("resize",fit);fit();
+
+/* ───── petit moteur de timeline (le même que index.html) */
+var run=0,fast=false,board=null,cur=null;
+var reduce=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+function T(ms){var id=run;if(fast)return Promise.resolve();return new Promise(function(res,rej){setTimeout(function(){id===run?res():rej("abort");},ms);});}
+function $(s){return board.querySelector(s);}
+function $$(s){return Array.prototype.slice.call(board.querySelectorAll(s));}
+function show(s){$$(s).forEach(function(e){e.classList.add("is-in");});}
+function rel(el){var s=stage.getBoundingClientRect(),r=el.getBoundingClientRect();return{x:(r.left-s.left)/scale,y:(r.top-s.top)/scale,w:r.width/scale,h:r.height/scale};}
+/* une étiquette part du centre de `from` et arrive au centre de `to` */
+async function fly(from,to,text,o){
+  if(fast)return;
+  o=o||{};var d=o.ms||650,a=rel(from),b=rel(to),s=rel(board),c=document.createElement("div");
+  var ax=a.x+a.w/2-s.x,ay=a.y+a.h/2-s.y,bx=b.x+b.w/2-s.x,by=b.y+b.h/2-s.y;
+  c.className="chip"+(o.cls?" "+o.cls:"");c.textContent=text;c.style.left=ax+"px";c.style.top=ay+"px";c.style.transitionDuration=d+"ms,200ms";board.appendChild(c);
+  await T(40);c.style.transform="translate(calc(-50% + "+(bx-ax)+"px),calc(-50% + "+(by-ay)+"px))";
+  try{await T(d+120);c.style.opacity="0";await T(200);}finally{c.remove();}
+}
+async function point(el){
+  var p=rel(el),s=rel(board);cur.classList.add("is-in");
+  cur.style.transform="translate("+(p.x-s.x+p.w/2)+"px,"+(p.y-s.y+p.h/2)+"px)";
+  await T(850);
+}
+async function click(el){
+  await point(el);cur.classList.remove("is-click");void cur.offsetWidth;cur.classList.add("is-click");
+  el.classList.add("is-press");await T(260);el.classList.remove("is-press");
+}
+function step(n){$$(".steps div").forEach(function(d,i){d.classList.toggle("is-on",i===n-1);d.classList.toggle("is-done",i<n-1);});}
+async function cap(t){var c=$("#cap");c.classList.add("is-out");await T(220);c.textContent=t;c.classList.remove("is-out");}
+function A(n){return $("#c"+n);}
+function at(){var ids=Array.prototype.slice.call(arguments);$$(".act").forEach(function(e){e.classList.remove("is-cur");});ids.forEach(function(n){A(n).classList.add("is-cur");});}
+function done(){Array.prototype.slice.call(arguments).forEach(function(n){A(n).classList.add("is-done");});}
+
+var CUR='<svg class="cursor" viewBox="0 0 18 22"><path d="M1 1v16l4.4-3.7 2.9 7 2.7-1.1-2.9-6.9H14z" fill="#1A1C22" stroke="#fff" stroke-width="1.2"/></svg>';
+function ic(d,w,h){w=w||16;h=h||16;return '<svg width="'+w+'" height="'+h+'" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg>';}
+var IC={
+  person:ic('<circle cx="8" cy="5" r="2.8"/><path d="M2.5 14.2a5.5 5.5 0 0111 0"/>'),
+  phone:ic('<rect x="4" y="1" width="8" height="14" rx="1.8"/><path d="M7 12.6h2"/>'),
+  copy:ic('<rect x="5.5" y="5.5" width="9" height="9" rx="1.6"/><path d="M10.5 5.5V3a1.5 1.5 0 00-1.5-1.5H3A1.5 1.5 0 001.5 3v6A1.5 1.5 0 003 10.5h2.5"/>'),
+  relay:ic('<path d="M1.5 5h12M10.5 2l3 3-3 3M14.5 11h-12M5.5 8l-3 3 3 3"/>'),
+  inbox:ic('<path d="M1.5 9.5l2-7h9l2 7v4h-13z"/><path d="M1.5 9.5h4l1 2h3l1-2h4"/>'),
+  db:ic('<ellipse cx="8" cy="3.6" rx="5.5" ry="2.1"/><path d="M2.5 3.6v8.8c0 1.2 2.5 2.1 5.5 2.1s5.5-.9 5.5-2.1V3.6M2.5 8c0 1.2 2.5 2.1 5.5 2.1s5.5-.9 5.5-2.1"/>'),
+  gear:ic('<circle cx="8" cy="8" r="2.3"/><path d="M8 1.5v2M8 12.5v2M1.5 8h2M12.5 8h2M3.4 3.4l1.4 1.4M11.2 11.2l1.4 1.4M3.4 12.6l1.4-1.4M11.2 4.8l1.4-1.4"/>'),
+  cpu:ic('<rect x="4" y="4" width="8" height="8" rx="1.4"/><path d="M6.5 1.5V4M9.5 1.5V4M6.5 12v2.5M9.5 12v2.5M1.5 6.5H4M1.5 9.5H4M12 6.5h2.5M12 9.5h2.5"/>'),
+  robot:ic('<rect x="2.5" y="5.5" width="11" height="8" rx="2"/><path d="M8 5.5V2.6M5.8 9.2v1M10.2 9.2v1"/><circle cx="8" cy="1.9" r=".8"/>'),
+  chat:ic('<path d="M8 1.8a6.2 6.2 0 00-5.3 9.4L1.8 14.2l3.2-.8A6.2 6.2 0 108 1.8z"/>'),
+  fwd:ic('<path d="M9 3.5l4.5 4.2L9 12v-2.6C5.4 9.2 3.4 10.4 2 12.5c.3-3.6 2.6-6.2 7-6.5z"/>',13,13),
+  server:ic('<rect x="2" y="2" width="12" height="5" rx="1.3"/><rect x="2" y="9" width="12" height="5" rx="1.3"/><path d="M4.6 4.5h.1M4.6 11.5h.1"/>',14,14),
+  clock:ic('<circle cx="8" cy="8" r="6.3"/><path d="M8 4.4V8l2.5 1.6"/>')
+};
+var MSG_A="Hi, need abt 5,000 mt ethanol, Santos → Rotterdam, laycan 10-15 Jan, stainless tanks. Any vessel?";
+var MSG_B="<b>Courtier B :</b> 5k mt ethanol ex Santos to Rdam, 10-15 Jan, SS tanks?";
+var REWRITE="<b>ETHANOL · 5 000 t</b><br>Santos → Rotterdam · laycan 10-15 jan<br>Cuves inox · reçu de : négociant A";
+
+function card(n,x,y,w,h,icon,title,body,cls){
+  return '<div class="act '+(cls||"")+'" id="c'+n+'" style="left:'+x+'px;top:'+y+'px;width:'+w+'px;height:'+h+'px"><h4><i>'+n+'</i>'+icon+'<span>'+title+'</span></h4>'+body+'</div>';
+}
+function html(){
+  var fm=[["produit","ethanol"],["quantité","5 000 t"],["chargement","Santos"],["déchargement","Rotterdam"],["laycan","10-15 jan"],["cuves","inox"],["reçu de","négociant A"]]
+    .map(function(r,i){return '<div class="r" id="f'+(i+1)+'"><span>'+r[0]+'</span><span>'+r[1]+'</span></div>';}).join("");
+  /* fils entre les acteurs, dans le repère de .map */
+  var wires='<svg class="wires" viewBox="0 0 1080 574"><defs><marker id="ah" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1l6 3-6 3z" fill="#8E8B83" stroke="none"/></marker></defs>'+
+    ["M250 60H289","M530 60H569","M790 60H829","M955 120V165","M842 283H829","M614 283H601","M328 250H289","M288 300H327","M464 400V429","M570 502H589","M880 502H899"]
+    .map(function(d){return '<path d="'+d+'" marker-end="url(#ah)"/>';}).join("")+'</svg>';
+  return '<div class="steps"><div><i>1</i>Le message arrive</div><div><i>2</i>Notre serveur le traite</div><div><i>3</i>Il revient à Oscar</div></div>'+
+  '<div class="map">'+
+    '<div class="vps"><span>'+IC.server+'Notre serveur (VPS), allumé en permanence</span></div>'+wires+
+    /* rangée du haut, de gauche à droite */
+    card(1,0,0,250,120,IC.person,'Le négociant <small>écrit sur WhatsApp</small>',
+      '<span class="bubble r" id="bA">'+MSG_A+'</span><span class="bubble r" id="bB" style="display:none">'+MSG_B+'</span>')+
+    card(2,290,0,240,120,IC.phone,"Le téléphone d'Oscar",
+      '<p>App WhatsApp Business, son numéro professionnel.</p><span class="bubble one r" id="pA">'+MSG_A+'</span>')+
+    card(3,570,0,220,120,IC.copy,'Meta',
+      '<p>La « coexistence » : Meta copie chaque message vers l\'API.</p><span class="li ok r" id="m1" style="margin-top:5px">copie envoyée à l\'API</span>')+
+    card(4,830,0,250,120,IC.relay,'Telnyx',
+      '<p>Le prestataire agréé. Il livre le message à notre adresse (le « webhook »).</p><span class="li ok r" id="t1" style="margin-top:5px">message livré au serveur</span>')+
+    '<span class="tag ok ack r" id="ack">✓ bien reçu</span>'+
+    /* rangée du milieu, de droite à gauche : le serveur, et l\'API Claude à côté */
+    card(5,842,166,226,234,IC.inbox,'Programme de réception',
+      '<p>Vérifie la signature, répond « bien reçu » en moins de 2 secondes, enregistre le message brut.</p>'+
+      '<div class="lbl">Ce qu\'il vient de faire</div><span class="li ok r" id="r1">signature vérifiée</span><span class="li ok r" id="r2">« bien reçu » en moins de 2 s</span><span class="li ok r" id="r3">message brut enregistré</span>')+
+    card(6,614,166,214,234,IC.db,'Base de données',
+      '<p>Journal brut + faits déjà connus.</p>'+
+      '<div class="lbl">Journal brut</div><span class="rowl r" id="j1">msg 1 · négociant A</span><span class="rowl r" id="j2">msg 2 · courtier B</span>'+
+      '<div class="lbl">Faits connus</div><span class="rowl r" id="k1">ethanol · 5 000 t<br>Santos → Rotterdam<br>laycan 10-15 jan<br>reçu de : négociant A</span><span class="rowl r" id="k2" style="color:var(--warn);font-weight:600">aussi reçu de : courtier B</span>')+
+    card(7,328,166,272,234,IC.gear,'Script de traitement',
+      '<p>Prend le message dans la file, appelle Claude, compare aux faits connus.</p>'+
+      '<div class="r" id="rw"><div class="lbl">Message réécrit<span class="tag warn">format d\'exemple</span></div><div class="rw">'+REWRITE+'</div></div>'+
+      '<span class="verdict y r" id="v1">Nouveau fait → on envoie</span>'+
+      '<span class="verdict w r" id="v2">Même fait, autre source → pas renvoyé, noté : aussi reçu de courtier B</span>')+
+    card(8,0,140,288,270,IC.cpu,'API Claude (Anthropic)<span class="dots r" id="dots"><u></u><u></u><u></u></span>',
+      '<p>Classe, extrait les faits, réécrit dans le format d\'Oscar. Service extérieur : le script l\'appelle et reçoit la réponse.</p>'+
+      '<div class="r" id="fmw"><div class="lbl">Fiche de faits<span class="tag acc">type : demande de navire</span></div><div class="fm">'+fm+'</div></div>','out')+
+    /* rangée du bas, de gauche à droite */
+    '<div class="rule24 r" id="rule"><b>'+IC.clock+'La règle des 24 heures</b>Le robot ne peut écrire librement à Oscar que dans les 24 h suivant son dernier message au robot. Un message par jour d\'Oscar au robot garde la fenêtre ouverte.</div>'+
+    card(9,250,430,320,144,IC.robot,'Envoi par le numéro robot',
+      '<div class="hops"><span id="h1">Telnyx</span><em>→</em><span id="h2">Meta</span><em>→</em><span id="h3">Le numéro robot</span></div>'+
+      '<p>Le numéro robot : un second numéro WhatsApp, 100 % API, sans téléphone.</p>')+
+    card(10,590,430,290,144,IC.chat,"Conversation d'Oscar avec le robot",
+      '<div class="r" id="ob"><span class="bubble">'+REWRITE+'</span><div class="frow"><span class="tag warn">format d\'exemple</span><span class="btn" id="bfw">'+IC.fwd+'Transférer</span></div></div>')+
+    card(11,900,430,180,144,IC.person,'Le destinataire de son choix',
+      '<p>Oscar transfère à qui il veut. L\'agent n\'écrit jamais à personne d\'autre.</p><span class="li ok r" id="d1" style="margin-top:5px">transféré par Oscar</span>')+
+  '</div>'+
+  '<div class="cap"><p id="cap" class="is-out"></p></div>'+CUR;
+}
+
+async function scene(){
+  cur=$(".cursor");
+  /* ── 1 · le message arrive */
+  step(1);await T(500);
+  at(1);show("#bA");await cap("Un négociant écrit à Oscar sur WhatsApp, comme tous les jours.");await T(2600);
+  await fly($("#bA"),A(2),"message");done(1);at(2);show("#pA");
+  await cap("Le message arrive sur le téléphone d'Oscar. Il le voit comme d'habitude : pour lui, rien ne change.");await T(3000);
+  await fly(A(2),A(3),"copie du message");done(2);at(3);show("#m1");
+  await cap("En même temps, Meta en fait une copie pour l'API (la porte d'entrée des programmes) : c'est la « coexistence ».");await T(3300);
+  await fly(A(3),A(4),"copie du message");done(3);at(4);
+  await cap("Telnyx, le prestataire agréé par Meta, reçoit cette copie.");await T(2200);
+  await fly(A(4),A(5),"copie du message");show("#t1");done(4);at(5);
+  await cap("Telnyx la livre à l'adresse de notre serveur : c'est ce qu'on appelle le « webhook ».");await T(2800);
+
+  /* ── 2 · notre serveur le traite */
+  step(2);
+  await cap("Le programme de réception vérifie la signature, puis répond « bien reçu » en moins de 2 secondes.");
+  await T(700);show("#r1");await T(700);show("#r2");
+  await fly(A(5),A(4),"✓ bien reçu",{cls:"ok"});show("#ack");await T(1000);
+  await fly(A(5),A(6),"message brut");show("#r3");show("#j1");done(5);at(6);
+  await cap("Il enregistre le message brut dans la base, tel quel. Rien n'est perdu, même en cas de panne ensuite.");await T(3000);
+  await fly(A(6),A(7),"msg 1");done(6);at(7);
+  await cap("Le script de traitement prend le message dans la file d'attente.");await T(2200);
+  await fly(A(7),A(8),"texte du message");at(7,8);show("#dots");
+  await cap("Il envoie le texte à l'API Claude, qui classe le message et en extrait les faits.");
+  await T(900);show("#fmw");
+  for(var i=1;i<=7;i++){show("#f"+i);await T(260);}
+  $("#dots").classList.remove("is-in");await T(700);
+  await fly(A(8),A(7),"fiche + message réécrit");done(8);at(7);show("#rw");
+  await cap("Claude renvoie la fiche de faits et un message réécrit. Ici un format d'exemple : celui d'Oscar reste à définir.");await T(3700);
+  at(7,6);await cap("Avant d'envoyer, le script compare cette fiche aux faits déjà connus dans la base.");await T(2400);
+  show("#v1");show("#k1");
+  await cap("Ce fait est nouveau : on l'enregistre dans la base, et on envoie.");await T(2600);
+
+  /* ── 3 · il revient à Oscar */
+  step(3);done(6,7);
+  await fly($("#v1"),$("#h1"),"message réécrit");at(9);$("#h1").classList.add("on");
+  await cap("Le message réécrit repart par Telnyx, puis Meta, vers le numéro robot : un second numéro, sans téléphone.");
+  await T(500);await fly($("#h1"),$("#h2"),"message réécrit",{ms:450});$("#h2").classList.add("on");
+  await T(300);await fly($("#h2"),$("#h3"),"message réécrit",{ms:450});$("#h3").classList.add("on");await T(1500);
+  await fly($("#h3"),A(10),"message réécrit");done(9);at(10);show("#ob");
+  await cap("Oscar le reçoit dans sa conversation WhatsApp avec le robot.");await T(2600);
+  await cap("Oscar le transfère à qui il veut. L'agent, lui, n'écrit jamais à personne d'autre.");
+  await click($("#bfw"));
+  await fly($("#bfw"),A(11),"message transféré");done(10);at(11);show("#d1");await T(2200);
+  cur.classList.remove("is-in");done(11);at();
+  $$(".steps div").forEach(function(d){d.classList.remove("is-on");d.classList.add("is-done");});
+  await T(600);
+
+  /* ── second passage : le cas du doublon */
+  $("#bA").classList.add("is-min");$("#bB").style.display="";void $("#bB").offsetWidth;show("#bB");at(1);
+  await cap("Le cas du doublon : un courtier envoie la même demande, avec d'autres mots.");await T(2600);
+  $("#pA").innerHTML=MSG_B;
+  var path=[1,2,3,4,5,6,7];
+  for(var p=0;p<path.length-1;p++){await fly(p===0?$("#bB"):A(path[p]),A(path[p+1]),"msg 2",{ms:300});at(path[p+1]);if(path[p+1]===6)show("#j2");}
+  at(7,8);await fly(A(7),A(8),"texte",{ms:300});await fly(A(8),A(7),"même fiche",{ms:300});
+  at(7,6);await T(500);show("#v2");show("#k2");
+  await cap("Même fait, autre source : rien n'est renvoyé à Oscar. La base note seulement « aussi reçu de courtier B ».");await T(3700);
+  at();show("#rule");
+  await cap("Dernier point, en bas à gauche : la règle des 24 heures, à connaître avant de brancher le robot.");
+}
+/* en mode rapide, les états posés en cours de route doivent être les états finaux */
+
+/* ───── commandes */
+async function play(opts){
+  opts=opts||{};run++;fast=!!opts.fast;
+  stage.classList.toggle("is-fast",fast);
+  stage.innerHTML='<div class="board">'+html()+'</div>';board=stage.firstChild;
+  window.__done=null;
+  try{
+    await scene();
+    window.__done=1;
+    if(fast)requestAnimationFrame(function(){stage.classList.remove("is-fast");});
+  }catch(e){if(e!=="abort")throw e;}
+}
+document.getElementById("replay").addEventListener("click",function(){play();});
+document.getElementById("skip").addEventListener("click",function(){play({fast:true});});
+play({fast:reduce});
+})();
+</script>
+</body>
+</html>

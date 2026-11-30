@@ -27,7 +27,7 @@ Un ship broker voit chaque matin les navires bientôt libres, les cargos en rech
 - [ ] Étape 2 : tableau de bord et matchs ; plus tard, prédiction des routes
 
 ## Prochaines actions
-Les 3 premières tâches ouvertes de `tasks.md`, par ID : SHB-003, SHB-005, SHB-009.
+Les 3 premières tâches ouvertes de `tasks.md`, par ID : SHB-003, SHB-015, SHB-009.
 
 ## Blocages
 - aucun
@@ -38,6 +38,8 @@ Les 3 premières tâches ouvertes de `tasks.md`, par ID : SHB-003, SHB-005, SHB-
 - Cible proche du projet Como Marketing (négoce et shipping) : un pilote réussi peut servir de preuve.
 
 ## Pièces
+- [code/](code/README.md) : le code (emplacement provisoire), fiche build [broker-brain](../../builds/broker-brain.md)
+- [demo/workflow.html](demo/workflow.html) : l'animation du trajet d'un message et de ce qu'il faut avoir (page publiée : https://claude.ai/artifact/SuSnhC8arzrM1LGYd61kzx)
 - [plan.md](plan.md) : le plan de mise en place, phase par phase
 - [fiche-appel.md](fiche-appel.md) : questions du premier appel, et comment définir « ça marche »
 - [rapport-ais.md](rapport-ais.md) : l'AIS, les logiciels du secteur, un MVP réaliste

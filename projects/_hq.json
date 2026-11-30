@@ -137,8 +137,8 @@
     },
     {
      "id": "SHB-005",
-     "text": "Construire le moteur hors WhatsApp sur ses vrais messages : classer, extraire, dédoublonner, réécrire",
-     "state": "open",
+     "text": "Construire le moteur hors WhatsApp sur ses vrais messages : classer, extraire, dédoublonner, réécrire (squelette écrit et testé hors ligne ; reste ses vrais messages et son format)",
+     "state": "doing",
      "size": "main",
      "due": null,
      "contact": null
@@ -176,14 +176,6 @@
      "contact": null
     },
     {
-     "id": "SHB-010",
-     "text": "Écrire le programme de réception (signature, réponse immédiate, journal brut, doubles livraisons)",
-     "state": "open",
-     "size": "main",
-     "due": null,
-     "contact": null
-    },
-    {
      "id": "SHB-011",
      "text": "Choisir et essayer le canal de retour des messages réécrits (second numéro ou Telegram)",
      "state": "open",
@@ -210,6 +202,22 @@
     {
      "id": "SHB-014",
      "text": "Créer le repo privé du build par le pipeline new-build",
+     "state": "open",
+     "size": "main",
+     "due": null,
+     "contact": null
+    },
+    {
+     "id": "SHB-015",
+     "text": "Créer la clé d'API Claude et lancer le moteur sur l'export d'exemple, puis sur les vrais messages",
+     "state": "open",
+     "size": "main",
+     "due": null,
+     "contact": null
+    },
+    {
+     "id": "SHB-016",
+     "text": "Écrire l'envoi par Telnyx (numéro robot, fenêtre de 24 h, message modèle), une fois le compte ouvert",
      "state": "open",
      "size": "main",
      "due": null,

@@ -2,7 +2,7 @@
 title: Génération ancrée par citations
 description: Faire produire un texte par un LLM sans qu'il invente : chaque affirmation pointe vers sa source
 status: testé
-builds: [lds-harnais-generation, sentra-legal-advisor, manifestation-book-digest, como-prospection-agents]
+builds: [lds-harnais-generation, sentra-legal-advisor, manifestation-book-digest, como-prospection-agents, broker-brain]
 updated: 2026-11-21
 ---
 # Génération ancrée par citations
