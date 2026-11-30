@@ -13,13 +13,21 @@ updated: 2026-11-30
 ## But
 Un ship broker voit chaque matin les navires bientôt libres, les cargos en recherche et les matchs à appeler, à partir de ses propres messages et de ce qu'il a entendu au téléphone, avant que l'info n'arrive sur une position list.
 
+## Ce qu'on a appris au premier appel (2026-11-30)
+- Segment : chimie liquide (par exemple l'éthanol), pas le vrac sec de la démo.
+- Les demandes de cargo lui arrivent d'un négociant qui lui confie la recherche du navire : peu de course contre d'autres brokers. Le gain est administratif (recopier, reformater, faire suivre), pas la vitesse.
+- Première étape voulue : un agent branché sur son WhatsApp professionnel qui classe les messages dans une base, les réécrit dans son format, écarte les doublons et se les envoie à lui-même. Lui relit et transfère à qui il veut.
+- Beaucoup d'entreprises tentent de construire ce genre de système ; son équipe R&D peut-être aussi.
+- Suites proposées par lui : une mise en relation avec un ami opérateur, et une discussion avec sa R&D.
+
 ## Jalons
-- [ ] Premier appel : segment, volume de messages, une affaire gagnée racontée, une métrique et une baseline
-- [ ] Pilote sur une vingtaine de navires, 4 à 6 semaines
-- [ ] V2 : prédiction des routes (AIS + historique + ouï-dire)
+- [x] Premier appel
+- [ ] Étape 0 : le moteur (classer, extraire, dédoublonner, réécrire) jugé par lui sur ses vrais messages, hors WhatsApp
+- [ ] Étape 1 : branchement à WhatsApp en direct, l'agent n'écrit qu'à lui
+- [ ] Étape 2 : tableau de bord et matchs ; plus tard, prédiction des routes
 
 ## Prochaines actions
-Les 3 premières tâches ouvertes de `tasks.md`, par ID : SHB-001, SHB-002, SHB-003.
+Les 3 premières tâches ouvertes de `tasks.md`, par ID : SHB-003, SHB-004, SHB-005.
 
 ## Blocages
 - aucun

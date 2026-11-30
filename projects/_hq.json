@@ -55,6 +55,14 @@
      "size": "main",
      "due": null,
      "contact": null
+    },
+    {
+     "id": "COM-005",
+     "text": "Étudier si le site doit se resserrer sur une niche : retour d'Oscar (ship broker) du 2026-11-30, les exemples (LC, laytime) ne parlent chacun qu'à un métier précis",
+     "state": "open",
+     "size": "main",
+     "due": null,
+     "contact": "oscar"
     }
    ]
   },
@@ -115,31 +123,55 @@
    "prefix": "SHB",
    "lastActivity": "2026-11-30",
    "milestones": {
-    "done": 0,
-    "total": 3
+    "done": 1,
+    "total": 4
    },
    "tasks": [
     {
-     "id": "SHB-002",
-     "text": "Faire le premier appel et consigner segment, volume de messages, métrique et baseline",
-     "state": "open",
-     "size": "main",
-     "due": null,
-     "contact": null
-    },
-    {
      "id": "SHB-003",
-     "text": "Obtenir une position list et quelques cargo orders anonymisés, plus la liste des navires à suivre",
+     "text": "Obtenir d'Oscar un export de conversation WhatsApp et 5 à 10 messages réécrits dans son format, avec l'original",
      "state": "open",
      "size": "main",
      "due": null,
-     "contact": null
+     "contact": "oscar"
     },
     {
      "id": "SHB-004",
-     "text": "Décider pilote ou non, et son périmètre",
+     "text": "Choisir la voie de branchement à WhatsApp (officielle, appareil lié, hybride) après vérification des options et du risque de bannissement",
      "state": "open",
      "size": "main",
+     "due": null,
+     "contact": null
+    },
+    {
+     "id": "SHB-005",
+     "text": "Construire le moteur hors WhatsApp sur ses vrais messages : classer, extraire, dédoublonner, réécrire",
+     "state": "open",
+     "size": "main",
+     "due": null,
+     "contact": null
+    },
+    {
+     "id": "SHB-006",
+     "text": "Parler à l'ami opérateur qu'Oscar propose de présenter",
+     "state": "open",
+     "size": "main",
+     "due": null,
+     "contact": "oscar"
+    },
+    {
+     "id": "SHB-007",
+     "text": "Relancer Oscar sur son équipe R&D : construisent-ils déjà ce système, ont-ils besoin d'aide",
+     "state": "open",
+     "size": "main",
+     "due": null,
+     "contact": "oscar"
+    },
+    {
+     "id": "SHB-008",
+     "text": "Transcrire l'enregistrement de l'appel du 2026-11-30 (en attente de l'accord sur le partage Drive)",
+     "state": "open",
+     "size": "small",
      "due": null,
      "contact": null
     }

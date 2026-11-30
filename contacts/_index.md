@@ -2,3 +2,4 @@
 # Contacts
 
 - [Jonas](jonas.md) - associé sur Como Marketing (active)
+- [Oscar](oscar.md) - ship broker, chimie liquide ; ami de Thomas (active)
