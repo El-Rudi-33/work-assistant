@@ -169,11 +169,11 @@
     },
     {
      "id": "SHB-009",
-     "text": "Essayer la coexistence sur un numéro de test via Telnyx : compte, numéro, serveur, comptage envoyés / reçus sur plusieurs jours",
+     "text": "Brancher le numéro d'Oscar en coexistence via Telnyx, avec lui, en lecture seule : compte, serveur, comptage envoyés / reçus sur plusieurs jours",
      "state": "open",
      "size": "main",
      "due": null,
-     "contact": null
+     "contact": "oscar"
     },
     {
      "id": "SHB-011",

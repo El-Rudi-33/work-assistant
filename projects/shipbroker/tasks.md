@@ -12,7 +12,7 @@ Format : `_shared/task-format.md`.
 - [ ] SHB-006 Parler à l'ami opérateur qu'Oscar propose de présenter @oscar
 - [ ] SHB-007 Relancer Oscar sur son équipe R&D : construisent-ils déjà ce système, ont-ils besoin d'aide @oscar
 - [ ] SHB-008 Transcrire l'enregistrement de l'appel du 2026-11-30 (en attente de l'accord sur le partage Drive) #petit
-- [ ] SHB-009 Essayer la coexistence sur un numéro de test via Telnyx : compte, numéro, serveur, comptage envoyés / reçus sur plusieurs jours
+- [ ] SHB-009 Brancher le numéro d'Oscar en coexistence via Telnyx, avec lui, en lecture seule : compte, serveur, comptage envoyés / reçus sur plusieurs jours @oscar
 - [x] SHB-010 Écrire le programme de réception (signature, réponse immédiate, journal brut, doubles livraisons)
 - [ ] SHB-011 Choisir et essayer le canal de retour des messages réécrits (second numéro ou Telegram)
 - [ ] SHB-012 Obtenir les accords : ce que la coexistence désactive chez lui, son employeur, conservation des données @oscar
