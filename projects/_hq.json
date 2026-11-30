@@ -109,6 +109,43 @@
    ]
   },
   {
+   "slug": "shipbroker",
+   "title": "Broker Brain",
+   "status": "exploring",
+   "prefix": "SHB",
+   "lastActivity": "2026-11-30",
+   "milestones": {
+    "done": 0,
+    "total": 3
+   },
+   "tasks": [
+    {
+     "id": "SHB-002",
+     "text": "Faire le premier appel et consigner segment, volume de messages, métrique et baseline",
+     "state": "open",
+     "size": "main",
+     "due": null,
+     "contact": null
+    },
+    {
+     "id": "SHB-003",
+     "text": "Obtenir une position list et quelques cargo orders anonymisés, plus la liste des navires à suivre",
+     "state": "open",
+     "size": "main",
+     "due": null,
+     "contact": null
+    },
+    {
+     "id": "SHB-004",
+     "text": "Décider pilote ou non, et son périmètre",
+     "state": "open",
+     "size": "main",
+     "due": null,
+     "contact": null
+    }
+   ]
+  },
+  {
    "slug": "work-assistant",
    "title": "work-assistant",
    "status": "building",

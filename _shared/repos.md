@@ -11,6 +11,7 @@ Seul endroit où un repo est nommé. `_tools/collect.py` lit le premier tableau 
 | sentra | El-Rudi-33/SENTRA-Research | SEN | non | oui |
 
 - Projet sans repo : `admin`, préfixe `ADM` (factures, démarches, rappels du travail).
+- Projet sans repo : `shipbroker`, préfixe `SHB` (cerveau et tableau de bord pour un ship broker).
 - `préfixe` : préfixe des IDs de tâches du projet (`COM-001`).
 - `partagé` : oui si quelqu'un d'autre pousse dessus. Le hub n'y écrit jamais rien.
 - `suivi` : oui si la routine du soir collecte ses commits.

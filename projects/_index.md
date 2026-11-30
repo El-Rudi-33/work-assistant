@@ -5,4 +5,5 @@
 - [Como Marketing](como-marketing/CONTEXT.md) - Trouver et convertir les premiers clients de l'agence d'automatisation IA pour le négoce de matières premières et le shipping en Suisse (exploring)
 - [Lettre de sortie](lettre-de-sortie/CONTEXT.md) - Générer des lettres de sortie médicales (Suisse romande) à partir des notes de consultation, sans jamais inventer de contenu clinique (paused)
 - [SENTRA](sentra/CONTEXT.md) - Choisir une niche health-tech défendable en Suisse romande, du côté administratif de la frontière des dispositifs médicaux (exploring)
+- [Broker Brain](shipbroker/CONTEXT.md) - Un cerveau et un tableau de bord pour un ship broker — les e-mails, WhatsApp et notes vocales deviennent des lignes, les lignes deviennent des matchs navire ↔ cargo (exploring)
 - [work-assistant](work-assistant/CONTEXT.md) - Le QG de travail, construit en ICM — suivi des projets, savoir-faire des automatisations (building)
